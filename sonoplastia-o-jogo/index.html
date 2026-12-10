@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Giro Low Poly</title>
+<meta name="claude:search" content="Jogo 3D low poly simples em primeira pessoa dentro da cabine de som de uma igreja. O jogador começa olhando para a mesa de som e os bancos de madeira do salão, e usa as setas na esquerda e na direita da tela para girar 90 graus: à esquerda fica a mesa do computador, à direita uma parede com janela e tomada. Visual facetado, estilo low poly.">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#222;font-family:system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  canvas{display:block}
+  .seta{position:fixed;top:50%;transform:translateY(-50%);width:72px;height:72px;border:none;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+  .seta:active{transform:translateY(calc(-50% + 3px));box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .seta.off{opacity:0;pointer-events:none}
+  .seta svg{width:34px;height:34px}
+  #esq{left:20px} #dir{right:20px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<button class="seta" id="esq" aria-label="Girar para a esquerda">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<button class="seta" id="dir" aria-label="Girar para a direita">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/base.js"></script>
+<script src="js/salao.js"></script>
+<script src="js/mesa-som.js"></script>
+<script src="js/computador.js"></script>
+<script src="js/parede.js"></script>
+<script src="js/giro.js"></script>
+</body>
+</html>

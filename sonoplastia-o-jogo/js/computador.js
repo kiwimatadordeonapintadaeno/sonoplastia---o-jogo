@@ -1,0 +1,54 @@
+// ================= Lado esquerdo: mesa do computador (-X) =================
+const pc = new THREE.Group(); scene.add(pc);
+// parede da cabine
+box(0.15, 3.7, 4.8, PAREDE, -2.6, 1.8, 0.7, pc);
+// mureta da cabine (separa do salão)
+box(1.7, 1.0, 0.12, PAREDE, -1.8, 0.5, -1.55, pc);
+box(1.75, 0.05, 0.2, 0xdedad2, -1.8, 1.02, -1.55, pc);
+// janela com grade (à direita de quem olha = -Z)
+janela(-2.51, 1.85, -0.55, 0.8, 1.3, Math.PI / 2, pc);
+// mesa de madeira
+box(0.75, 0.05, 1.7, 0xb8875a, -1.3, 0.75, 0.2, pc);
+box(0.05, 0.73, 1.7, 0x9c6b3c, -1.65, 0.37, 0.2, pc);
+box(0.75, 0.73, 0.04, 0x9c6b3c, -1.3, 0.37, 1.03, pc);
+box(0.75, 0.73, 0.04, 0x9c6b3c, -1.3, 0.37, -0.63, pc);
+// gabinete preto (à esquerda de quem olha = +Z)
+box(0.45, 0.45, 0.2, 0x151517, -1.38, 1.0, 0.85, pc);
+box(0.005, 0.38, 0.12, 0x2a2a2d, -1.15, 1.0, 0.87, pc);
+const ledPc = new THREE.Mesh(new THREE.PlaneGeometry(0.01, 0.06), new THREE.MeshBasicMaterial({ color: 0xffcc33 }));
+ledPc.position.set(-1.153, 0.85, 0.77); ledPc.rotation.y = Math.PI / 2; pc.add(ledPc);
+// monitor LG
+const mon = new THREE.Group(); pc.add(mon);
+box(0.04, 0.4, 0.62, PRETO, 0, 0, 0, mon);
+const tela = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.34), new THREE.MeshPhongMaterial({ color: 0x050506, shininess: 80 }));
+tela.position.x = 0.021; tela.rotation.y = Math.PI / 2; mon.add(tela);
+box(0.03, 0.12, 0.05, PRETO, -0.02, -0.24, 0, mon);
+box(0.16, 0.015, 0.22, PRETO, 0, -0.3, 0, mon);
+mon.position.set(-1.5, 1.08, 0.2);
+// teclado
+const matTec = new THREE.MeshLambertMaterial({ map: texTeclado });
+const matTecLado = mat(0x111111);
+const teclado = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.025, 0.46),
+  [matTecLado, matTecLado, matTec, matTecLado, matTecLado, matTecLado]);
+teclado.material[2].map.center.set(0.5, 0.5);
+teclado.material[2].map.rotation = Math.PI / 2;
+teclado.position.set(-1.12, 0.79, 0.2);
+pc.add(teclado);
+// mousepad azul + mouse
+const pad = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.13, 0.008, 8), mat(0x2f6fd6));
+pad.position.set(-1.1, 0.78, -0.33); pc.add(pad);
+box(0.1, 0.03, 0.06, PRETO, -1.08, 0.795, -0.33, pc);
+// papéis
+box(0.25, 0.006, 0.2, 0xf6f6f2, -1.4, 0.778, -0.35, pc).rotation.y = 0.1;
+box(0.22, 0.006, 0.18, 0xeaeaea, -1.45, 0.782, -0.2, pc).rotation.y = -0.15;
+// mesa com toalha cinza + livro (atrás, à direita)
+box(0.55, 0.75, 0.6, 0x9da0a6, -2.2, 0.38, -0.85, pc);
+box(0.2, 0.05, 0.28, 0x5a2d1c, -2.2, 0.78, -0.85, pc);
+// bola vermelha e caixa no alto
+const bola = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 1), mat(0xd62f2f));
+bola.position.set(-2.3, 2.2, 0.1); pc.add(bola);
+box(0.3, 0.04, 0.9, 0xdedad2, -2.38, 1.9, 0.4, pc);   // prateleira
+box(0.3, 0.3, 0.3, 0xc8b28a, -2.35, 2.07, 0.7, pc);   // caixa
+// fios atrás do monitor
+box(0.01, 0.4, 0.01, PRETO, -1.62, 0.55, 0.1, pc);
+box(0.01, 0.4, 0.01, PRETO, -1.62, 0.55, 0.3, pc);
