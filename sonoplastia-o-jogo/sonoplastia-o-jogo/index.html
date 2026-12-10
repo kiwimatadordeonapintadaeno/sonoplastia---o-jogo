@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sonoplastia</title>
+<meta name="claude:search" content="Jogo 3D low poly de sobrevivência no estilo FNAF dentro da cabine de som de uma igreja. O jogador gira entre a mesa do computador, a mesa de som com vista para os bancos e o telão, e uma parede com carregador de pilhas, atendendo pedidos da programação do culto das 20:00 às 22:30. Tem playbacks de hinos, microfonia para controlar e pilhas que explodem se carregarem demais.">
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#222;font-family:system-ui,sans-serif;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+  canvas{display:block}
+  .seta{position:fixed;top:50%;transform:translateY(-50%);width:72px;height:72px;border:none;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer;display:grid;place-items:center;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+  .seta:active{transform:translateY(calc(-50% + 3px));box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .seta.off{opacity:0;pointer-events:none}
+  .seta svg{width:34px;height:34px}
+  #esq{left:20px} #dir{right:20px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .seta.chamando{background:#ffdddd;animation:pisca .5s infinite alternate}
+  @keyframes pisca{to{background:#ff5a4a;box-shadow:0 0 0 8px rgba(255,90,74,.35)}}
+  #hud{position:fixed;inset:0;pointer-events:none;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+  #relogio{position:fixed;right:18px;bottom:14px;text-align:right}
+  #hora{font:800 44px/1 ui-monospace,Menlo,monospace}
+  #relogio small{display:block;font-size:12px;letter-spacing:.15em;opacity:.85}
+  #micsHud{display:flex;gap:10px;justify-content:flex-end;font-size:13px;margin-bottom:4px}
+  #micsHud .fraca{color:#ff6b5e;font-weight:700}
+  #pac{position:fixed;left:16px;top:14px;width:min(260px,45vw);font-size:12px;font-weight:600}
+  #pac .trilho{height:10px;background:rgba(0,0,0,.45);border-radius:6px;overflow:hidden;margin-top:4px}
+  #pacBarra{height:100%;width:100%;transition:width .3s}
+  #tarefas{position:fixed;left:16px;bottom:14px;max-width:min(330px,55vw);font-size:13px;background:rgba(0,0,0,.35);border-radius:10px;padding:0 10px}
+  #tarefas:not(:empty){padding:8px 10px}
+  #tarefas div{margin-top:3px}
+  #tarefas small{opacity:.8}
+  #tarefas .novo{color:#ffd166;font-weight:700}
+  #mao{position:fixed;right:16px;top:14px;background:rgba(0,0,0,.45);padding:6px 10px;border-radius:8px;font-size:13px;font-weight:600;display:none}
+  #alerta{position:fixed;top:44px;left:50%;transform:translateX(-50%);color:#ff6b5e;font-weight:800;text-align:center;font-size:15px;animation:pisca2 .6s infinite alternate}
+  @keyframes pisca2{to{opacity:.4}}
+  #aviso{position:fixed;top:14px;left:50%;transform:translate(-50%,-10px);background:rgba(0,0,0,.7);padding:7px 14px;border-radius:8px;font-size:14px;opacity:0;transition:.2s;max-width:80vw;text-align:center}
+  #aviso.mostra{opacity:1;transform:translate(-50%,0)}
+  #aviso.ruim{background:rgba(180,30,30,.85)}
+  .balao{position:fixed;transform:translate(-50%,-100%);background:#fff;color:#222;text-shadow:none;padding:8px 11px;border-radius:12px;font-size:13px;line-height:1.3;max-width:min(240px,40vw);box-shadow:0 3px 10px rgba(0,0,0,.25);display:none}
+  .balao::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+  .balao b{display:block;font-size:11px;color:#8a5629;margin-bottom:2px}
+  .balao i{display:block;margin-top:4px;color:#1a7f37;font-style:normal;font-weight:600}
+  .rotulo{position:fixed;transform:translate(-50%,-100%);background:rgba(0,0,0,.7);padding:3px 7px;border-radius:6px;font:700 13px ui-monospace,monospace;display:none}
+  .rotulo.perigo{background:#d62828;animation:pisca2 .3s infinite alternate}
+  .rotulo.queimado{background:#111;color:#888}
+  #flash{position:fixed;inset:0;background:radial-gradient(circle,#fff6c2,#ff7b00 60%,transparent);opacity:0;pointer-events:none}
+  #flash.ativo{animation:explode 1s ease-out}
+  @keyframes explode{0%{opacity:1}100%{opacity:0}}
+  .tela{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;padding:16px;z-index:10}
+  .tela.aberta{display:grid}
+  .janela{background:#eef1f5;color:#1d2330;border-radius:10px;overflow:hidden;width:min(760px,100%);max-height:92vh;overflow-y:auto;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+  .barra{background:#0d2a52;color:#fff;display:flex;justify-content:space-between;align-items:center;padding:8px 12px;position:sticky;top:0}
+  .fechar{background:#e5483b;color:#fff;border:0;border-radius:6px;width:32px;height:28px;font-size:15px;cursor:pointer}
+  .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:14px}
+  @media (max-width:560px){.cols{grid-template-columns:1fr}}
+  .cols h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:#46506a}
+  .lista{display:flex;flex-direction:column;gap:5px}
+  .lista button,.parar{text-align:left;border:1px solid #c9d1de;background:#fff;border-radius:7px;padding:8px 10px;font-size:14px;cursor:pointer;color:#1d2330}
+  .lista button.ativo{background:#1f4e8c;color:#fff;border-color:#1f4e8c}
+  .parar{margin-top:8px;width:100%;text-align:center;background:#f6dede;border-color:#e3b4b4}
+  .status{font-size:13px;color:#46506a;margin:8px 0 0}
+  .mesa{background:#2e3238;color:#eee;width:min(520px,100%)}
+  .dica{font-size:12px;opacity:.75;margin:10px 14px 0}
+  .canais{display:flex;justify-content:space-around;padding:14px 8px 18px}
+  .canal{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px 6px;border-radius:8px;min-width:70px}
+  .canal .nome{font-size:12px;font-weight:700}
+  .canal .valor{font:700 18px ui-monospace,monospace}
+  .canal input{writing-mode:vertical-lr;direction:rtl;width:40px;height:180px;accent-color:#ddd;cursor:pointer}
+  .canal .bat{font-size:11px;min-height:14px}
+  .canal .bat.fraca{color:#ff6b5e;font-weight:700}
+  .canal.microfonia{background:#7a1a1a;animation:pisca3 .25s infinite alternate}
+  .canal.baixo .valor{color:#f0b429}
+  @keyframes pisca3{to{background:#c62828}}
+  .capa{background:rgba(10,14,22,.82);color:#fff;text-align:center}
+  .capa .caixa{max-width:520px}
+  .capa h1{margin:0 0 4px;font-size:32px}
+  .capa p{opacity:.9;line-height:1.45}
+  .capa ul{text-align:left;font-size:14px;line-height:1.5;padding-left:20px}
+  .capa button{margin-top:10px;font-size:18px;font-weight:700;padding:12px 26px;border:0;border-radius:10px;background:#f0b429;color:#222;cursor:pointer}
+</style>
+</head>
+<body>
+<button class="seta" id="esq" aria-label="Girar para a esquerda">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>
+</button>
+<button class="seta" id="dir" aria-label="Girar para a direita">
+  <svg viewBox="0 0 24 24" fill="none" stroke="#333" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>
+</button>
+
+<div id="hud">
+  <div id="pac">Paciência da igreja<div class="trilho"><div id="pacBarra"></div></div></div>
+  <div id="mao"></div>
+  <div id="alerta"></div>
+  <div id="aviso"></div>
+  <div id="tarefas"></div>
+  <div id="relogio"><div id="micsHud"></div><div id="hora">20:00</div><small>NOITE 1</small></div>
+</div>
+<div id="flash"></div>
+<div class="tela" id="pc"></div>
+<div class="tela" id="mixer"></div>
+<div class="tela capa aberta" id="inicio"><div class="caixa">
+  <h1>Sonoplastia</h1>
+  <p>Você é o sonoplasta do culto. Sobreviva das <b>20:00 às 22:30</b> sem esgotar a paciência da igreja.</p>
+  <ul>
+    <li><b>Setas</b> (ou A/D) giram pros 3 lados.</li>
+    <li><b>Frente:</b> as pessoas vêm até a cabine pedir coisas. Clique na <b>mesa de som</b> pra mexer nos canais e acabar com a microfonia.</li>
+    <li><b>Esquerda:</b> clique no <b>computador</b> pra trocar o telão e tocar os playbacks do Hinário.</li>
+    <li><b>Direita:</b> pegue pilha na <b>caixa</b>, coloque no <b>carregador</b> e tire antes de explodir. Quando apitar, corre! Entregue clicando em quem pediu.</li>
+  </ul>
+  <button id="btnComecar">Começar o culto</button>
+</div></div>
+<div class="tela capa" id="fim"><div class="caixa">
+  <h1 id="fimTitulo"></h1><p id="fimTexto"></p>
+  <button id="btnDeNovo">Jogar de novo</button>
+</div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="js/base.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/salao.js"></script>
+<script src="js/telao.js"></script>
+<script src="js/mesa-som.js"></script>
+<script src="js/computador.js"></script>
+<script src="js/parede.js"></script>
+<script src="js/pilhas.js"></script>
+<script src="js/npc.js"></script>
+<script src="js/ui-pc.js"></script>
+<script src="js/ui-mixer.js"></script>
+<script src="js/jogo.js"></script>
+<script src="js/giro.js"></script>
+</body>
+</html>
